@@ -1,0 +1,163 @@
+specification {
+  element user {
+    style {
+      shape person
+    }
+  }
+
+  element webapp {
+    style {
+      shape browser
+    }
+  }
+
+  element mobileapp {
+    style {
+      shape mobile
+    }
+  }
+
+  element restapi
+
+  element database {
+    style {
+      shape storage
+    }
+  }
+
+  element messagequeue {
+    style {
+      shape queue
+    }
+  }
+
+  element external {
+    style {
+      color muted
+      opacity 80%
+    }
+  }
+}
+
+model {
+  customer  = user 'Customer' {
+    description 'Explora restaurantes, realiza pedidos y hace seguimiento de entregas'
+  }
+
+  restaurant = user 'Restaurant' {
+    description 'Gestiona menus, recibe y procesa pedidos'
+  }
+
+  delivery  = user 'Delivery Personnel' {
+    description 'Recibe asignaciones de entrega y actualiza estados'
+  }
+
+  admin = user 'Admin' {
+    description 'Gestiona usuarios y supervisa el sistema'
+  }
+
+  webApp = webapp 'Web App' {
+    description 'Interfaz web para clientes y restaurantes'
+  }
+
+  mobileApp = mobileapp 'Mobile App' {
+    description 'App movil para clientes y repartidores'
+  }
+
+  apiGateway = restapi 'API Gateway' {
+    description 'Punto de entrada unico. Autenticacion, rate limiting y enrutamiento'
+  }
+
+  authSvc = restapi 'Auth Service' {
+    description 'Registro, autenticacion y gestion de sesiones de usuarios'
+  }
+
+  orderSvc = restapi 'Order Service' {
+    description 'Creacion, modificacion, cancelacion y seguimiento de pedidos'
+  }
+
+  menuSvc = restapi 'Menu Service' {
+    description 'Gestion de menus y disponibilidad de items por restaurante'
+  }
+
+  deliverySvc = restapi 'Delivery Service' {
+    description 'Asignacion de repartidores y seguimiento de entregas en tiempo real'
+  }
+
+  notificationSvc = restapi 'Notification Service' {
+    description 'Envia notificaciones push y email sobre estados de pedidos'
+  }
+
+  reportSvc = restapi 'Report Service' {
+    description 'Genera reportes de pedidos e ingresos para el admin'
+  }
+
+  paymentSvc = restapi 'Payment Service' {
+    description 'Procesa pagos de forma segura integrando con pasarela externa'
+  }
+
+  authDB = database 'Auth DB' {
+    description 'Usuarios, roles y sesiones'
+  }
+
+  orderDB = database 'Order DB' {
+    description 'Pedidos, estados e historial'
+  }
+
+  menuDB = database 'Menu DB' {
+    description 'Menus, items y disponibilidad por restaurante'
+  }
+
+  deliveryDB = database 'Delivery DB' {
+    description 'Asignaciones y estados de entregas'
+  }
+
+  messageBus = messagequeue 'Message Bus' {
+    description 'Comunicacion asincrona entre servicios'
+  }
+
+  paymentGateway = external 'Payment Gateway' {
+    description 'Procesamiento de pagos (Stripe)'
+  }
+
+  mapsService = external 'Maps & Navigation' {
+    description 'Navegacion y tracking en tiempo real (Google Maps)'
+  }
+
+  // relaciones
+  customer   -> webApp    'Usa'
+  customer   -> mobileApp 'Usa'
+  restaurant -> webApp    'Gestiona menus y pedidos'
+  delivery   -> mobileApp 'Recibe asignaciones y actualiza estado'
+  admin      -> webApp    'Supervisa y gestiona usuarios'
+
+  webApp    -> apiGateway 'Hace llamadas API a' 'HTTPS/JSON'
+  mobileApp -> apiGateway 'Hace llamadas API a' 'HTTPS/JSON'
+
+  apiGateway -> authSvc         'Enruta a'
+  apiGateway -> orderSvc        'Enruta a'
+  apiGateway -> menuSvc         'Enruta a'
+  apiGateway -> deliverySvc     'Enruta a'
+  apiGateway -> paymentSvc      'Enruta a'
+  apiGateway -> reportSvc       'Enruta a'
+
+  authSvc      -> authDB    'Lee/Escribe'
+  orderSvc     -> orderDB   'Lee/Escribe'
+  menuSvc      -> menuDB    'Lee/Escribe'
+  deliverySvc  -> deliveryDB 'Lee/Escribe'
+
+  orderSvc     -> messageBus 'Publica: PedidoCreado'
+  paymentSvc   -> messageBus 'Publica: PagoConfirmado'
+  deliverySvc  -> messageBus 'Publica: EstadoEntrega'
+  messageBus   -> notificationSvc 'Consume eventos'
+
+  paymentSvc   -> paymentGateway 'Procesa pago con'        'HTTPS'
+  deliverySvc  -> mapsService    'Obtiene navegacion con'  'HTTPS'
+}
+
+views {
+  view containers {
+    title 'Nivel 2: Diagrama de Contenedores - Online Food Delivery System'
+    include *
+  }
+}
